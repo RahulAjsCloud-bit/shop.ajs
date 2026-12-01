@@ -2,20 +2,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd /workspaces/shop.ajs
+PROJECT="/workspaces/shop.ajs"
+LOG="/workspaces/shop.ajs/.sandbox-watcher.log"
+LOCK="/tmp/shop-sandbox-launch.lock"
 
-echo "Starting Django staging automation..."
+cd "$PROJECT"
 
-# Prevent duplicate watcher processes
-if pgrep -f '^bash ./watch-staging.sh$' >/dev/null; then
-    echo "Watcher already running."
-    exit 0
-fi
+touch "$LOG"
 
-# Start watcher in background
-nohup bash ./watch-staging.sh \
-    > /tmp/shop-staging-watcher.log 2>&1 \
-    < /dev/null &
+echo "====================================" >> "$LOG"
+echo "Startup triggered: $(date -u)" >> "$LOG"
 
-echo "Watcher startup requested. PID: $!"
-echo "Log: /tmp/shop-staging-watcher.log"
+for file in auto-sandbox.sh watch-sandbox.sh; do
+    if [ ! -f "$file" ]; then
+        echo "ERROR: Missing $file" >> "$LOG"
+        exit 1
+    fi
+done
+
+# Start sandbox watcher with duplicate protection
+nohup flock -n "$LOCK" \
+    bash "$PROJECT/watch-sandbox.sh" \
+    >> "$LOG" 2>&1 < /dev/null &
+
+echo "Sandbox watcher startup requested." >> "$LOG"

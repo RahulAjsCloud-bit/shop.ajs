@@ -169,12 +169,8 @@ def home(request):
 
         <section class="content">
             <img src="{preview}"
-                 alt="AJS Cloud Stores">
-        </section>
-          <section class="content">
-            <img src="{preview}"
-                 alt="AJS Clouds">
-        </section>
+                 alt="AJS Cloud LLC">
+        
     </body>
     </html>
     """)
